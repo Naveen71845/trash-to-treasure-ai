@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trash to Treasure</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;--card:#fff;--muted:#667085;--accent:#0b76ef;--green:#10b981;
+      --dark-bg:#1e293b;--dark-card:#334155;--dark-text:#f1f5f9;--dark-muted:#94a3b8;
+    }
+    *{box-sizing:border-box;transition:background .3s,color .3s}
+    body{font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;margin:0;background:var(--bg);color:#0f1724}
+    a{text-decoration:none;color:inherit}
+
+    body.dark{background:var(--dark-bg);color:var(--dark-text)}
+    body.dark .card{background:var(--dark-card)}
+    body.dark header,body.dark footer{background:#0f172a;color:var(--dark-text)}
+
+    header{background:#0b76ef;color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:99}
+    header h1{margin:0;font-size:22px;font-weight:700}
+    header nav a{margin-left:18px;font-weight:500;opacity:.9}
+    header nav a:hover{opacity:1;text-decoration:underline}
+    #darkToggle{cursor:pointer;margin-left:18px;font-size:14px;background:#fff2;color:#fff;padding:6px 10px;border-radius:6px}
+
+    /* Banner Carousel */
+    .banner-container{position:relative;overflow:hidden;width:100%;max-height:400px}
+    .banner-slide{display:flex;transition:transform 0.6s ease-in-out}
+    .banner-item{min-width:100%;position:relative}
+    .banner-item img{width:100%;object-fit:cover;max-height:400px}
+    .banner-text{position:absolute;bottom:40px;left:40px;background:rgba(0,0,0,0.5);color:#fff;padding:14px 20px;border-radius:10px;font-size:20px;max-width:50%}
+
+    .banner-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+    .banner-dots span{width:12px;height:12px;background:#fff;border-radius:50%;opacity:0.6;cursor:pointer;transition:0.3s}
+    .banner-dots span.active{opacity:1;background:var(--accent)}
+
+    .banner-arrows{position:absolute;top:50%;left:0;width:100%;display:flex;justify-content:space-between;padding:0 10px;transform:translateY(-50%)}
+    .banner-arrows button{background:rgba(0,0,0,0.4);border:none;color:#fff;font-size:22px;padding:8px 12px;border-radius:6px;cursor:pointer;transition:.3s}
+    .banner-arrows button:hover{background:rgba(0,0,0,0.7)}
+
+    .hero{background:linear-gradient(135deg,#eef6ff,#f7fbff);padding:40px 20px;text-align:center}
+    .hero h2{font-size:28px;margin:0 0 10px;color:#0b76ef}
+    .hero p{color:var(--muted);max-width:600px;margin:0 auto 18px}
+    .hero .cta{background:var(--accent);color:#fff;padding:10px 20px;border-radius:8px;font-weight:600;display:inline-block;transition:0.3s}
+    .hero .cta:hover{background:#095ecc}
+
+    .container{max-width:1100px;margin:28px auto;padding:20px}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:20px}
+    .card{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 6px 18px rgba(11,22,44,0.04);transition:.3s}
+    .card:hover{transform:translateY(-3px);box-shadow:0 10px 20px rgba(0,0,0,.08)}
+
+    .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+    .item{border-radius:10px;overflow:hidden;border:1px solid #eef2f7;background:#fff;display:flex;flex-direction:column;transition:.2s}
+    .item:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.08)}
+    .item img{height:150px;object-fit:cover;width:100%}
+    .item .body{padding:10px;flex:1;display:flex;flex-direction:column}
+    .item h3{margin:0;font-size:15px}
+    .meta{font-size:12px;color:var(--muted);margin-top:6px}
+    .btn-claim{background:var(--green);color:#fff;padding:8px 10px;border-radius:8px;border:none;transition:0.3s}
+    .btn-claim:hover{background:#0a946f}
+    .btn-detail{background:transparent;border:1px solid #e6eefc;color:var(--accent);padding:8px 10px;border-radius:8px;transition:0.3s}
+    .btn-detail:hover{background:var(--accent);color:#fff}
+
+    footer{margin-top:40px;text-align:center;color:var(--muted);font-size:13px;padding:16px;background:#f0f4fa}
+
+    /* Floating Help Center Button */
+    .help-center {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      transition: 0.3s;
+      z-index: 999;
+    }
+    .help-center:hover { background:#095ecc; }
+
+    .help-popup {
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      width: 280px;
+      max-height: 400px;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 999;
+    }
+    .help-popup header {
+      background: var(--accent);
+      color: #fff;
+      padding: 12px;
+      font-weight: 600;
+    }
+    .help-popup .content {
+      padding: 14px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>♻ Trash to Treasure</h1>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#">Add Item</a>
+      <a href="#">My Points <span id="userPoints">0</span></a>
+      <button id="darkToggle">🌙 Dark</button>
+    </nav>
+  </header>
+
+  <!-- Banner Section -->
+  <div class="banner-container" id="banner">
+    <div class="banner-slide" id="slides">
+      <div class="banner-item">
+        <a href="#clothes"><img src="https://images.unsplash.com/photo-1520975923695-94a52a9b9b5b?w=1600" alt="Recycle Clothes"></a>
+        <div class="banner-text">👕 Give Old Clothes a New Life</div>
+      </div>
+      <div class="banner-item">
+        <a href="#books"><img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?w=1600" alt="Books Sharing"></a>
+        <div class="banner-text">📚 Share Knowledge, Share Books</div>
+      </div>
+      <div class="banner-item">
+        <a href="#electronics"><img src="https://images.unsplash.com/photo-1587202372775-98927ac0a3eb?w=1600" alt="Recycle Electronics"></a>
+        <div class="banner-text">🔌 Recycle Electronics Responsibly</div>
+      </div>
+      <div class="banner-item">
+        <a href="#home"><img src="https://images.unsplash.com/photo-1505691723518-36a6f8e6f83f?w=1600" alt="Household Items"></a>
+        <div class="banner-text">🏡 Donate Household Treasures</div>
+      </div>
+      <div class="banner-item">
+        <a href="#toys"><img src="https://images.unsplash.com/photo-1601758064226-0c3d3a7a1f91?w=1600" alt="Toys Donation"></a>
+        <div class="banner-text">🧸 Spread Smiles by Donating Toys</div>
+      </div>
+      <div class="banner-item">
+        <a href="#furniture"><img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1600" alt="Furniture Reuse"></a>
+        <div class="banner-text">🪑 Give Furniture a Second Chance</div>
+      </div>
+      <div class="banner-item">
+        <a href="#plastic"><img src="https://images.unsplash.com/photo-1605733160314-4a56d69de1c5?w=1600" alt="Plastic Recycling"></a>
+        <div class="banner-text">♻ Reduce Plastic Waste, Recycle Smart</div>
+      </div>
+      <div class="banner-item">
+        <a href="#shoes"><img src="https://images.unsplash.com/photo-1528701800489-20be9c5c2e2d?w=1600" alt="Shoes Donation"></a>
+        <div class="banner-text">👟 Donate Shoes, Walk Towards Change</div>
+      </div>
+      <div class="banner-item">
+        <a href="#food"><img src="https://images.unsplash.com/photo-1606788075761-08f8c56e52d6?w=1600" alt="Food Donation"></a>
+        <div class="banner-text">🍲 Share Food, Share Happiness</div>
+      </div>
+    </div>
+    <div class="banner-dots" id="dots"></div>
+    <div class="banner-arrows">
+      <button id="prev">‹</button>
+      <button id="next">›</button>
+    </div>
+  </div>
+
+  <section class="hero">
+    <h2>Turn Waste into Worth</h2>
+    <p>Donate, share, or recycle items you no longer need. Earn EcoPoints while helping the planet and your community.</p>
+    <a href="#addForm" class="cta">Start Giving</a>
+  </section>
+
+  <div class="container">
+    <div class="grid">
+      <div class="card">
+        <h3>Available Items</h3>
+        <div id="items" class="items"></div>
+      </div>
+      <aside>
+        <div class="card">
+          <h3>Add New Item</h3>
+          <!-- Add Form Here -->
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <footer>
+    🌍 Trash to Treasure — Turning Waste into Worth.
+  </footer>
+
+  <!-- Floating Help Center -->
+  <button class="help-center" id="helpBtn">❔</button>
+  <div class="help-popup" id="helpPopup">
+    <header>Help Center</header>
+    <div class="content">
+      👋 Hi! Need assistance?<br><br>
+      • How to add an item?<br>
+      • How to earn EcoPoints?<br>
+      • Recycling guidelines.<br><br>
+      More support coming soon!
+    </div>
+  </div>
+
+  <script>
+    // Banner Logic
+    const slides=document.getElementById("slides");
+    const dotsContainer=document.getElementById("dots");
+    const total=slides.children.length;
+    let index=0;
+
+    for(let i=0;i<total;i++){
+      const dot=document.createElement("span");
+      dot.addEventListener("click",()=>goTo(i));
+      dotsContainer.appendChild(dot);
+    }
+    const dots=dotsContainer.querySelectorAll("span");
+    function updateDots(){dots.forEach((d,i)=>d.classList.toggle("active",i===index))}
+    function goTo(i){index=i;slides.style.transform=translateX(${-i*100}%);updateDots()}
+    function next(){index=(index+1)%total;goTo(index)}
+    function prev(){index=(index-1+total)%total;goTo(index)}
+    goTo(0);
+
+    let auto=setInterval(next,3000); // auto-scroll every 3 seconds
+    document.getElementById("banner").addEventListener("mouseenter",()=>clearInterval(auto));
+    document.getElementById("banner").addEventListener("mouseleave",()=>auto=setInterval(next,3000));
+    document.getElementById("next").onclick=next;
+    document.getElementById("prev").onclick=prev;
+
+    // Dark Mode
+    const toggle=document.getElementById("darkToggle");
+    toggle.addEventListener("click",()=>{
+      document.body.classList.toggle("dark");
+      toggle.textContent=document.body.classList.contains("dark")?"☀ Light":"🌙 Dark";
+    });
+
+    // Help Center
+    const helpBtn=document.getElementById("helpBtn");
+    const helpPopup=document.getElementById("helpPopup");
+    let open=false;
+    helpBtn.addEventListener("click",()=>{
+      open=!open;
+      helpPopup.style.display=open?"flex":"none";
+    });
+  </script>
+</body>
+</html>
